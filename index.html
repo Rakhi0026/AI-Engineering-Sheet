@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Engineering Sheet</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Mono','Courier New',monospace;background:#0a0a0a;color:#e8e8e8;min-height:100vh}
+
+  /* SPONSOR BAR */
+  .sponsor-bar{background:#111;border-bottom:1px solid #1e1e1e;padding:10px 24px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:#666}
+  .sponsor-bar a{color:#7dd3a8;text-decoration:none;font-weight:600}
+
+  /* NAV */
+  nav{background:#0d0d0d;border-bottom:1px solid #1e1e1e;padding:14px 32px;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#e8e8e8;font-weight:600;font-size:15px}
+  .logo-icon{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#7dd3a8,#4ade80);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .sign-in{background:transparent;border:1px solid #2a2a2a;color:#888;padding:7px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s}
+  .sign-in:hover{border-color:#444;color:#ccc}
+
+  /* HERO */
+  .hero{max-width:900px;margin:0 auto;padding:52px 32px 24px}
+  .hero h1{font-size:36px;font-weight:700;margin-bottom:6px;letter-spacing:-1px;color:#fff}
+  .hero .date{font-size:13px;color:#444;margin-bottom:8px}
+  .hero .desc{font-size:14px;color:#666;margin-bottom:32px}
+
+  /* TABS */
+  .tabs{display:flex;gap:6px;margin-bottom:28px}
+  .tab{background:transparent;border:1px solid #222;color:#555;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s}
+  .tab.active{background:#1a2a1f;border-color:#2d5a3d;color:#7dd3a8}
+  .tab:hover:not(.active){border-color:#333;color:#999}
+
+  /* PROGRESS CARD */
+  .progress-card{background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:20px 24px;margin-bottom:36px}
+  .progress-label{font-size:11px;color:#444;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+  .progress-bar{height:6px;background:#1a1a1a;border-radius:3px;margin-bottom:16px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#4ade80,#7dd3a8);border-radius:3px;transition:width .4s ease;width:0%}
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat-card{background:#0f0f0f;border:1px solid #1a1a1a;border-radius:8px;padding:12px 16px}
+  .stat-val{font-size:22px;font-weight:600;color:#fff;display:block}
+  .stat-lbl{font-size:11px;color:#555;margin-top:3px}
+
+  /* MAIN */
+  main{max-width:900px;margin:0 auto;padding:0 32px 80px}
+
+  /* SECTION */
+  .section{margin-bottom:28px}
+  .section-head{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #1a1a1a;cursor:pointer;user-select:none}
+  .section-head:hover .section-title{color:#fff}
+  .section-title{font-size:17px;font-weight:600;color:#ddd;flex:1}
+  .section-count{font-size:12px;color:#3a3a3a}
+  .chevron{font-size:14px;color:#333;transition:transform .2s;line-height:1}
+  .chevron.open{transform:rotate(180deg)}
+
+  /* BADGE */
+  .badge{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;flex-shrink:0}
+  .badge.core{background:#1a2a1f;color:#7dd3a8;border:1px solid #2d5a3d}
+  .badge.optional{background:#1a1a2e;color:#8888cc;border:1px solid #2a2a4a}
+
+  /* TABLE */
+  .section-body{overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead tr{border-bottom:1px solid #1a1a1a}
+  th{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.8px;padding:10px 0;text-align:left;font-weight:500}
+  th.th-star{width:40px;text-align:center}
+  th.th-status{width:64px}
+  tbody tr{border-bottom:1px solid #111;transition:background .1s}
+  tbody tr.done{background:#0d150f}
+  td{padding:14px 0;vertical-align:top}
+  td.td-status{width:52px;padding-top:16px}
+  td.td-star{width:40px;text-align:center;padding-top:16px}
+
+  /* CHECKBOX */
+  .checkbox{width:18px;height:18px;border-radius:4px;border:1.5px solid #2a2a2a;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+  .checkbox.checked{background:#4ade80;border-color:#4ade80}
+  .checkbox.checked::after{content:'✓';color:#0a0a0a;font-size:11px;line-height:1}
+
+  /* TOPIC */
+  .topic-title{font-size:14px;font-weight:500;color:#ddd;margin-bottom:3px;transition:color .1s}
+  .done .topic-title{color:#444;text-decoration:line-through}
+  .topic-desc{font-size:12px;color:#555;margin-bottom:8px;line-height:1.5}
+  .resources{display:flex;gap:6px;flex-wrap:wrap}
+  .res-link{font-size:11px;color:#7dd3a8;text-decoration:none;background:#0d1f14;border:1px solid #1e3828;border-radius:4px;padding:3px 8px;transition:all .1s}
+  .res-link:hover{background:#112418;border-color:#2d5a3d}
+
+  /* STAR */
+  .star-btn{background:none;border:none;cursor:pointer;font-size:18px;color:#222;padding:0;transition:color .15s;line-height:1}
+  .star-btn.on{color:#fbbf24}
+  .star-btn:hover{color:#fbbf24}
+
+  /* PROJECTS */
+  .projects-label{font-size:11px;color:#333;text-transform:uppercase;letter-spacing:1px;padding:20px 0 12px;font-weight:500}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding-bottom:8px}
+  .proj-card{background:#0e0e0e;border:1px solid #1a1a1a;border-radius:8px;padding:16px;transition:border-color .15s}
+  .proj-card.done{background:#0d150f;border-color:#1e3828}
+  .proj-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+  .proj-title{font-size:14px;font-weight:500;color:#ccc;line-height:1.4}
+  .proj-desc{font-size:12px;color:#555;margin-bottom:12px;line-height:1.5}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+  .tag{font-size:10px;padding:2px 7px;border-radius:4px;background:#141414;border:1px solid #1e1e1e;color:#555}
+  .proj-footer{display:flex;align-items:center;justify-content:space-between}
+  .spec-link{font-size:11px;color:#7dd3a8;text-decoration:none}
+  .spec-link:hover{color:#a7f3d0}
+  .proj-check{width:16px;height:16px;border-radius:3px;border:1.5px solid #222;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+  .proj-check.checked{background:#4ade80;border-color:#4ade80}
+  .proj-check.checked::after{content:'✓';color:#0a0a0a;font-size:10px;line-height:1}
+
+  /* EMPTY */
+  .empty{padding:64px 0;text-align:center;color:#2a2a2a;font-size:14px}
+
+  @media(max-width:640px){
+    .hero{padding:32px 16px 16px}
+    main{padding:0 16px 60px}
+    nav{padding:12px 16px}
+    .stats-row{grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat-val{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+
+
+<nav>
+  <a href="https://www.backprop.site" class="logo">
+    <div class="logo-icon">(👉ﾟヮﾟ)👉</div>
+    AI Engineering Sheet
+  </a>
+</nav>
+
+<div class="hero">
+  <h1>AI Engineering Sheet</h1>
+  <p class="date"></p>
+  <p class="desc">This sheet is made for people who want to learn AI engineering for free in a well-organised and structured manner</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tutorial">Tutorial</button>
+    <button class="tab" data-tab="starred">Starred Only</button>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-label">Overall Progress</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="stats-row">
+      <div class="stat-card"><span class="stat-val" id="stat-total">0/91</span><div class="stat-lbl">Total</div></div>
+      <div class="stat-card"><span class="stat-val" id="stat-topics">0/71</span><div class="stat-lbl">Topics</div></div>
+      <div class="stat-card"><span class="stat-val" id="stat-projects">0/20</span><div class="stat-lbl">Projects</div></div>
+    </div>
+  </div>
+</div>
+
+<main id="main-content"></main>
+
+<script>
+const DATA = [
+  {id:"math",title:"Math Foundations",badge:"optional",topics:[
+    {id:"math-1",title:"Linear Algebra",desc:"Vectors, matrices, eigenvalues, matrix operations",resources:[{label:"3Blue1Brown – Essence of Linear Algebra",url:"https://youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"},{label:"MIT OpenCourseWare",url:"https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"}]},
+    {id:"math-2",title:"Probability & Statistics",desc:"Probability distributions, Bayes theorem, hypothesis testing",resources:[{label:"CampusX – Probability",url:"https://youtube.com/playlist?list=PLKnIA16_RmvbYFaaeLY28cWeqV-3vADST"},{label:"Khan Academy",url:"https://www.khanacademy.org/math/statistics-probability"}]},
+    {id:"math-3",title:"Calculus",desc:"Derivatives, gradients, chain rule, partial derivatives",resources:[{label:"3Blue1Brown – Essence of Calculus",url:"https://youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"}]},
+  ],projects:[]},
+
+  {id:"python",title:"Python Programming",badge:"core",topics:[
+    {id:"py-1",title:"Python Basics",desc:"Variables, data types, control flow, loops, functions",resources:[{label:"FreeCodeCamp Python Course",url:"https://youtu.be/eWRfhZUzrAc"}]},
+    {id:"py-2",title:"Data Structures",desc:"Lists, tuples, dictionaries, sets, comprehensions",resources:[{label:"Python Documentation",url:"https://docs.python.org/3/tutorial/datastructures.html"}]},
+    {id:"py-3",title:"Object-Oriented Programming",desc:"Classes, inheritance, polymorphism, encapsulation",resources:[{label:"Corey Schafer – OOP Tutorial",url:"https://youtube.com/playlist?list=PL-osiE80TeTsqhIuOqKhwlXsIBIdSeYtc"}]},
+    {id:"py-4",title:"File Handling & Exception Handling",desc:"Reading/writing files, error handling, context managers",resources:[{label:"Real Python",url:"https://realpython.com/working-with-files-in-python/"}]},
+    {id:"py-5",title:"Python Libraries",desc:"NumPy, Pandas, Matplotlib, Seaborn basics",resources:[{label:"NumPy Tutorial",url:"https://numpy.org/doc/stable/user/quickstart.html"},{label:"Pandas Docs",url:"https://pandas.pydata.org/docs/getting_started/index.html"}]},
+  ],projects:[
+    {id:"py-p1",title:"Data Structures from Scratch",desc:"Implement core data structures (Stack, Queue, Linked List) using Python classes.",tags:["Python","OOP"],spec:"https://realpython.com/python3-object-oriented-programming/"},
+  ]},
+
+  {id:"streamlit",title:"Streamlit",badge:"optional",topics:[
+    {id:"st-1",title:"Streamlit Basics",desc:"UI components, layouts, state management",resources:[{label:"Streamlit Docs",url:"https://docs.streamlit.io/"},{label:"Chai aur Code",url:"https://youtu.be/yKTEC1Y5bEQ"}]},
+    {id:"st-2",title:"Interactive Dashboards",desc:"Building ML/data visualization apps",resources:[{label:"Streamlit Gallery",url:"https://streamlit.io/gallery"}]},
+  ],projects:[
+    {id:"st-p1",title:"Interactive Data Dashboard",desc:"Build a sales or stock market dashboard with filters and interactive charts.",tags:["Streamlit","Pandas","Plotly"],spec:"https://docs.streamlit.io/library/api-reference/charts"},
+  ]},
+
+  {id:"fastapi",title:"FastAPI",badge:"core",topics:[
+    {id:"fa-1",title:"FastAPI Fundamentals",desc:"REST APIs, path operations, request/response models",resources:[{label:"FastAPI Docs",url:"https://fastapi.tiangolo.com/"},{label:"FastAPI Course",url:"https://youtu.be/0sOvCWFmrtA"}]},
+    {id:"fa-2",title:"Pydantic for Data Validation",desc:"Request validation, response models, custom validators",resources:[{label:"Pydantic Docs",url:"https://docs.pydantic.dev/"}]},
+    {id:"fa-3",title:"Async Programming",desc:"async/await, asynchronous endpoints, background tasks",resources:[{label:"FastAPI Async Guide",url:"https://fastapi.tiangolo.com/async/"}]},
+    {id:"fa-4",title:"Database Integration",desc:"SQLAlchemy, database connections, ORM basics",resources:[{label:"FastAPI SQL Databases",url:"https://fastapi.tiangolo.com/tutorial/sql-databases/"}]},
+    {id:"fa-5",title:"Authentication & Security",desc:"JWT tokens, OAuth2, API keys, security best practices",resources:[{label:"FastAPI Security",url:"https://fastapi.tiangolo.com/tutorial/security/"}]},
+    {id:"fa-6",title:"Deployment with Docker",desc:"Containerization, Docker Compose, production deployment",resources:[{label:"FastAPI Deployment",url:"https://fastapi.tiangolo.com/deployment/"},{label:"Docker Tutorial",url:"https://youtu.be/3c-iBn73dDE"}]},
+  ],projects:[
+    {id:"fa-p1",title:"Task Management API",desc:"Create a full CRUD REST API for a To-Do application.",tags:["FastAPI","Pydantic","SQLite"],spec:"https://fastapi.tiangolo.com/tutorial/sql-databases/"},
+  ]},
+
+  {id:"ml",title:"Machine Learning",badge:"core",topics:[
+    {id:"ml-1",title:"ML Fundamentals",desc:"Supervised vs Unsupervised learning, bias-variance tradeoff",resources:[{label:"Stanford CS229",url:"https://youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU"},{label:"CampusX",url:"https://youtube.com/playlist?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH"}]},
+    {id:"ml-2",title:"Regression Algorithms",desc:"Linear Regression, Ridge, Lasso, Polynomial Regression",resources:[{label:"Stanford CS229",url:"https://youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU"}]},
+    {id:"ml-3",title:"Classification Algorithms",desc:"Logistic Regression, Decision Trees, Random Forest, SVM, KNN",resources:[{label:"CampusX",url:"https://youtube.com/playlist?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH"}]},
+    {id:"ml-4",title:"Feature Engineering",desc:"Feature scaling, encoding, selection, transformation",resources:[{label:"Stanford CS229",url:"https://youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU"}]},
+    {id:"ml-5",title:"Model Evaluation",desc:"Accuracy, Precision, Recall, F1-Score, ROC-AUC, Confusion Matrix",resources:[{label:"CampusX",url:"https://youtube.com/playlist?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH"}]},
+  ],projects:[
+    {id:"ml-p1",title:"Titanic Survival Predictor",desc:"Build a classification model to predict passenger survival on the Titanic dataset.",tags:["Scikit-learn","Pandas","Logistic Regression"],spec:"https://www.kaggle.com/c/titanic"},
+    {id:"ml-p2",title:"House Price Regression",desc:"Predict housing prices using regression techniques and feature engineering.",tags:["Scikit-learn","Linear Regression","Matplotlib"],spec:"https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html"},
+    {id:"ml-p3",title:"Iris Flower Classification",desc:"The 'Hello World' of ML: Classify iris flowers based on sepal and petal measurements.",tags:["Scikit-learn","Decision Trees"],spec:"https://archive.ics.uci.edu/ml/datasets/iris"},
+  ]},
+
+  {id:"nlp",title:"Natural Language Processing (NLP)",badge:"core",topics:[
+    {id:"nlp-1",title:"Text Preprocessing",desc:"Tokenization, stemming, lemmatization, stop words removal",resources:[{label:"Krishnaik",url:"https://youtube.com/playlist?list=PLZoTAELRMXVNNrHSKv36Lr3_156yCo6Nn"}]},
+    {id:"nlp-2",title:"Text Representation",desc:"Bag of Words, TF-IDF, N-grams",resources:[{label:"Campus X",url:"https://youtube.com/playlist?list=PLZoTAELRMXVNNrHSKv36Lr3_156yCo6Nn"}]},
+    {id:"nlp-3",title:"Word Embeddings",desc:"Word2Vec, GloVe, FastText",resources:[{label:"Krishnaik",url:"https://youtube.com/playlist?list=PLZoTAELRMXVNNrHSKv36Lr3_156yCo6Nn"}]},
+    {id:"nlp-4",title:"Traditional NLP Tasks",desc:"Sentiment Analysis, Text Classification, Named Entity Recognition",resources:[{label:"Campus X",url:"https://youtube.com/playlist?list=PLZoTAELRMXVNNrHSKv36Lr3_156yCo6Nn"}]},
+    {id:"nlp-5",title:"NLP Evaluation Metrics",desc:"BLEU, ROUGE, Perplexity, F1-Score for NLP",resources:[{label:"Krishnaik",url:"https://youtube.com/playlist?list=PLZoTAELRMXVNNrHSKv36Lr3_156yCo6Nn"}]},
+  ],projects:[
+    {id:"nlp-p1",title:"SMS Spam Classifier",desc:"Build a text classifier to detect spam messages using Bag-of-Words and TF-IDF.",tags:["NLTK","Scikit-learn","Naive Bayes"],spec:"https://archive.ics.uci.edu/ml/datasets/sms+spam+collection"},
+    {id:"nlp-p2",title:"Word2Vec Explorer",desc:"Train or load a Word2Vec model to visualize and explore word similarities.",tags:["Gensim","Matplotlib","PCA"],spec:"https://radimrehurek.com/gensim/models/word2vec.html"},
+  ]},
+
+  {id:"dl",title:"Deep Learning",badge:"core",topics:[
+    {id:"dl-1",title:"Neural Network Fundamentals",desc:"Perceptrons, activation functions, forward/backward propagation",resources:[{label:"3Blue1Brown – Neural Networks",url:"https://youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi"},{label:"MIT 6.S191",url:"https://youtube.com/playlist?list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI"}]},
+    {id:"dl-2",title:"Training Neural Networks",desc:"Loss functions, optimizers (SGD, Adam, RMSprop), learning rate",resources:[{label:"MIT 6.S191",url:"https://youtube.com/playlist?list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI"},{label:"CampusX Deep Learning",url:"https://youtube.com/playlist?list=PLKnIA16_RmvYuZauWaPlRTC54KxSNLtNn"}]},
+    {id:"dl-3",title:"Artificial Neural Networks (ANN)",desc:"Feedforward networks, multilayer perceptrons, backpropagation",resources:[{label:"CampusX Deep Learning",url:"https://youtube.com/playlist?list=PLKnIA16_RmvYuZauWaPlRTC54KxSNLtNn"}]},
+    {id:"dl-4",title:"Convolutional Neural Networks (CNN)",desc:"Conv layers, pooling, image classification, transfer learning",resources:[{label:"MIT 6.S191",url:"https://youtube.com/playlist?list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI"}]},
+    {id:"dl-5",title:"Recurrent Neural Networks (RNN)",desc:"RNN, LSTM, GRU, sequence modeling, time series",resources:[{label:"CampusX Deep Learning",url:"https://youtube.com/playlist?list=PLKnIA16_RmvYuZauWaPlRTC54KxSNLtNn"}]},
+    {id:"dl-6",title:"Deep Learning Frameworks",desc:"PyTorch, TensorFlow/Keras, model building & training",resources:[{label:"PyTorch",url:"https://youtu.be/Z_ikDlimN6A"},{label:"TensorFlow",url:"https://youtu.be/tPYj3fFJGjk"}]},
+    {id:"dl-7",title:"Computer Vision Techniques",desc:"Object detection (YOLO, R-CNN), image segmentation, GANs",resources:[{label:"CV Course",url:"https://youtu.be/oXlwWbU8l2o"}]},
+    {id:"dl-8",title:"Regularization in Deep Learning",desc:"Dropout, batch normalization, data augmentation",resources:[{label:"MIT 6.S191",url:"https://youtube.com/playlist?list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI"}]},
+    {id:"dl-9",title:"Transfer Learning",desc:"Pre-trained models, fine-tuning, domain adaptation",resources:[{label:"CampusX Deep Learning",url:"https://youtube.com/playlist?list=PLKnIA16_RmvYuZauWaPlRTC54KxSNLtNn"}]},
+  ],projects:[
+    {id:"dl-p1",title:"Customer Churn Prediction",desc:"Train a Deep Neural Network (ANN) to predict if a customer will leave a subscription service.",tags:["TensorFlow/Keras","Pandas"],spec:"https://keras.io/guides/sequential_model/"},
+    {id:"dl-p2",title:"Movie Review Sentiment",desc:"Analyze the sentiment of movie reviews using a basic neural network architecture.",tags:["PyTorch","Embedding Layers"],spec:"https://pytorch.org/tutorials/beginner/text_sentiment_ngrams_tutorial.html"},
+  ]},
+
+  {id:"mlops",title:"MLOps",badge:"optional",topics:[
+    {id:"mo-1",title:"MLOps",desc:"ML lifecycle, CI/CD for ML, model versioning",resources:[{label:"MLOps.org",url:"https://ml-ops.org/"},{label:"MLOps Playlist",url:"https://youtube.com/playlist?list=PLupK5DK91flV45dkPXyGViMLtHadRr6sp"}]},
+  ],projects:[]},
+
+  {id:"transformers",title:"Transformers",badge:"core",topics:[
+    {id:"tr-1",title:"Attention Mechanism",desc:"Self-attention, multi-head attention, scaled dot-product",resources:[{label:"Attention Is All You Need",url:"https://arxiv.org/abs/1706.03762"},{label:"3Blue1Brown – Attention",url:"https://youtu.be/wjZofJX0v4M"}]},
+    {id:"tr-2",title:"Transformer Architecture",desc:"Encoder-decoder, positional encoding, layer normalization",resources:[{label:"CampusX Transformers",url:"https://youtube.com/playlist?list=PLkBMe2eZMRQ2VKEtoL0GVUrNzEiXfgj07"}]},
+    {id:"tr-3",title:"BERT & Variants",desc:"BERT, RoBERTa, ALBERT, DeBERTa",resources:[{label:"BERT Paper",url:"https://arxiv.org/abs/1810.04805"},{label:"Hugging Face BERT",url:"https://huggingface.co/docs/transformers/model_doc/bert"}]},
+    {id:"tr-4",title:"GPT Models",desc:"GPT, GPT-2, GPT-3, autoregressive language modeling",resources:[{label:"GPT from Scratch",url:"https://youtu.be/kCc8FmEb1nY"}]},
+    {id:"tr-5",title:"Tokenization Techniques",desc:"BPE, WordPiece, SentencePiece, Unigram",resources:[{label:"CampusX Transformers",url:"https://youtube.com/playlist?list=PLkBMe2eZMRQ2VKEtoL0GVUrNzEiXfgj07"}]},
+    {id:"tr-6",title:"Build LLM from Scratch",desc:"Implement transformer architecture from ground up",resources:[{label:"Build GPT from Scratch",url:"https://youtu.be/kCc8FmEb1nY"}]},
+  ],projects:[
+    {id:"tr-p1",title:"Build GPT from Scratch",desc:"Implement the Transformer architecture and train a mini-GPT model token-by-token.",tags:["PyTorch","Python","Math"],spec:"https://www.youtube.com/watch?v=kCc8FmEb1nY"},
+  ]},
+
+  {id:"genai",title:"Generative AI",badge:"core",topics:[
+    {id:"ga-1",title:"GenAI Fundamentals",desc:"AI vs ML vs DL vs GenAI, generative models overview",resources:[{label:"Fireship – AI Explained",url:"https://youtu.be/X7Zd4VyUgL0"}]},
+    {id:"ga-2",title:"LLM Training Process",desc:"Pre-training, supervised fine-tuning, RLHF basics",resources:[{label:"OpenAI RLHF Blog",url:"https://openai.com/research/learning-from-human-preferences"}]},
+    {id:"ga-3",title:"Prompt Engineering",desc:"Zero-shot, few-shot, chain-of-thought, prompt optimization",resources:[{label:"Prompt Engineering Guide",url:"https://www.promptingguide.ai/"},{label:"OpenAI Cookbook",url:"https://github.com/openai/openai-cookbook"}]},
+    {id:"ga-4",title:"LLM Evaluation",desc:"BLEU, ROUGE, perplexity, human evaluation",resources:[{label:"Hugging Face Evaluate",url:"https://huggingface.co/docs/evaluate/index"}]},
+    {id:"ga-5",title:"Ethics & AI Safety",desc:"Bias, hallucinations, responsible AI, alignment",resources:[{label:"AI Safety Course",url:"https://course.aisafetyfundamentals.com/"}]},
+    {id:"ga-6",title:"Popular LLM APIs",desc:"OpenAI, Anthropic, Cohere, Groq integration",resources:[{label:"OpenAI API Docs",url:"https://platform.openai.com/docs/"},{label:"Anthropic Claude",url:"https://www.anthropic.com/"}]},
+  ],projects:[
+    {id:"ga-p1",title:"AI Chatbot",desc:"Build a chat interface that interacts with OpenAI or Anthropic models via API.",tags:["Streamlit","OpenAI API"],spec:"https://platform.openai.com/docs/introduction"},
+  ]},
+
+  {id:"rag",title:"Gen AI with RAG",badge:"core",topics:[
+    {id:"ra-1",title:"LangChain Fundamentals",desc:"Chains, agents, memory, callbacks",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+    {id:"ra-2",title:"LLM Integration",desc:"OpenAI, Ollama, Hugging Face, Groq in LangChain",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+    {id:"ra-3",title:"RAG Fundamentals",desc:"Retrieval pipeline, embeddings, similarity search",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+    {id:"ra-4",title:"Vector Databases",desc:"FAISS, ChromaDB, Pinecone, Weaviate, Qdrant",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+    {id:"ra-5",title:"Embedding Models",desc:"sentence-transformers, OpenAI embeddings, custom embeddings",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+    {id:"ra-6",title:"Advanced RAG",desc:"Multi-query retrieval, re-ranking, hybrid search",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+    {id:"ra-7",title:"Document Processing",desc:"PDF parsing, text chunking, metadata extraction",resources:[{label:"Campus X",url:"https://youtu.be/pSVk-5WemQ0"}]},
+  ],projects:[
+    {id:"ra-p1",title:"Chat with Knowledge Base",desc:"Create a RAG system that allows users to upload a PDF and ask questions about it.",tags:["LangChain","ChromaDB","OpenAI"],spec:"https://python.langchain.com/docs/use_cases/question_answering/"},
+    {id:"ra-p2",title:"Document Summarizer",desc:"A tool that takes long text/documents and generates concise summaries.",tags:["LangChain","Hugging Face"],spec:"https://huggingface.co/docs/transformers/tasks/summarization"},
+  ]},
+
+  {id:"agentic",title:"Agentic AI",badge:"core",topics:[
+    {id:"ag-1",title:"AI Agent Architecture",desc:"Agent loops, planning, tool use, memory",resources:[{label:"Campus X",url:"https://youtu.be/yC36gN-rqjo"}]},
+    {id:"ag-2",title:"ReAct Pattern",desc:"Reasoning + Acting, chain-of-thought for agents",resources:[{label:"Campus X",url:"https://youtu.be/yC36gN-rqjo"}]},
+    {id:"ag-3",title:"Tool-Using Agents",desc:"Function calling, external APIs, code execution",resources:[{label:"Campus X",url:"https://youtu.be/yC36gN-rqjo"}]},
+    {id:"ag-4",title:"Multi-Agent Systems",desc:"Agent collaboration, communication protocols",resources:[{label:"Campus X",url:"https://youtu.be/yC36gN-rqjo"}]},
+    {id:"ag-5",title:"LangGraph",desc:"State machines, graph-based agent workflows",resources:[{label:"Campus X",url:"https://youtu.be/yC36gN-rqjo"}]},
+    {id:"ag-6",title:"Agent Orchestration",desc:"Managing multiple agents, workflow optimization",resources:[{label:"Campus X",url:"https://youtu.be/yC36gN-rqjo"}]},
+  ],projects:[
+    {id:"ag-p1",title:"Autonomous Research Agent",desc:"Build an agent that searches the web, gathers information, and summarizes findings.",tags:["LangGraph","Tavily API"],spec:"https://blog.langchain.dev/langgraph/"},
+    {id:"ag-p2",title:"Automated Code Reviewer",desc:"An AI agent that reviews code snippets for bugs and suggests improvements.",tags:["LangChain","GitHub API"],spec:"https://pygithub.readthedocs.io/en/latest/"},
+    {id:"ag-p3",title:"Customer Service Bot",desc:"An intelligent agent capable of routing queries and using tools to check order status.",tags:["CrewAI","Python"],spec:"https://docs.crewai.com/"},
+  ]},
+
+  {id:"finetuning",title:"LLMs & Fine-tuning",badge:"core",topics:[
+    {id:"ft-1",title:"Fine-tuning Fundamentals",desc:"Full fine-tuning vs transfer learning",resources:[{label:"Krish Naik",url:"https://youtu.be/iOdFUJiB0Zc"}]},
+    {id:"ft-2",title:"LoRA & QLoRA",desc:"Low-Rank Adaptation, quantized LoRA for efficient tuning",resources:[{label:"LoRA Paper",url:"https://arxiv.org/abs/2106.09685"},{label:"QLoRA Paper",url:"https://arxiv.org/abs/2305.14314"}]},
+    {id:"ft-3",title:"PEFT Techniques",desc:"Prefix tuning, P-tuning, AdaLoRA, IA³",resources:[{label:"Krish Naik",url:"https://youtu.be/iOdFUJiB0Zc"}]},
+    {id:"ft-4",title:"Quantization Methods",desc:"INT8, INT4, GPTQ, AWQ, GGML/GGUF",resources:[{label:"BitsAndBytes",url:"https://github.com/TimDettmers/bitsandbytes"}]},
+    {id:"ft-5",title:"Model Compression",desc:"Pruning, knowledge distillation, QAT",resources:[{label:"Neural Compression",url:"https://youtu.be/DQQsNBzp-oI"}]},
+    {id:"ft-6",title:"Instruction Tuning",desc:"Dataset preparation, instruction formatting",resources:[{label:"Alpaca Model",url:"https://github.com/tatsu-lab/stanford_alpaca"}]},
+    {id:"ft-7",title:"RLHF Basics",desc:"Reinforcement learning from human feedback overview",resources:[{label:"OpenAI RLHF",url:"https://openai.com/research/learning-from-human-preferences"}]},
+  ],projects:[
+    {id:"ft-p1",title:"Fine-tune TinyLlama",desc:"Fine-tune the TinyLlama model on a custom instruction dataset.",tags:["Unsloth","PyTorch","Hugging Face"],spec:"https://github.com/unslothai/unsloth"},
+    {id:"ft-p2",title:"Fine-tune Phi Model",desc:"Adapt the Microsoft Phi SLM for a specialized task.",tags:["PEFT","LoRA","BitsAndBytes"],spec:"https://huggingface.co/docs/peft/index"},
+  ]},
+
+  {id:"mcp",title:"Model Context Protocol (MCP)",badge:"core",topics:[
+    {id:"mc-1",title:"MCP Fundamentals",desc:"Protocol for connecting AI to external data and tools",resources:[{label:"MCP GitHub",url:"https://github.com/modelcontextprotocol"},{label:"CampusX MCP",url:"https://youtube.com/playlist?list=PLKnIA16_Rmva_oZ9F4ayUu9qcWgF7Fyc0"}]},
+    {id:"mc-2",title:"MCP Server Development",desc:"Building MCP servers, exposing tools and data",resources:[{label:"MCP GitHub",url:"https://github.com/modelcontextprotocol"}]},
+    {id:"mc-3",title:"MCP Client Integration",desc:"Integrating MCP with AI assistants and applications",resources:[{label:"CampusX MCP",url:"https://youtube.com/playlist?list=PLKnIA16_Rmva_oZ9F4ayUu9qcWgF7Fyc0"}]},
+  ],projects:[
+    {id:"mc-p1",title:"Weather MCP Server",desc:"Build an MCP server that connects to a weather API and exposes it to the Claude Desktop app.",tags:["Python/TypeScript","MCP SDK","Weather API"],spec:"https://modelcontextprotocol.io/introduction"},
+  ]},
+];
+
+const TOTAL_TOPICS   = DATA.reduce((a,s)=>a+s.topics.length,0);
+const TOTAL_PROJECTS = DATA.reduce((a,s)=>a+s.projects.length,0);
+
+const state = { completed:{}, starred:{}, collapsed:{}, view:"tutorial" };
+
+/* ── helpers ── */
+function save(){ try{ localStorage.setItem('bp_state', JSON.stringify({completed:state.completed,starred:state.starred})) }catch(e){} }
+function load(){ try{ const d=JSON.parse(localStorage.getItem('bp_state')||'{}'); Object.assign(state.completed,d.completed||{}); Object.assign(state.starred,d.starred||{}) }catch(e){} }
+
+function updateProgress(){
+  let doneT=0, doneP=0;
+  DATA.forEach(s=>{
+    s.topics.forEach(t=>{ if(state.completed[t.id]) doneT++ });
+    s.projects.forEach(p=>{ if(state.completed[p.id]) doneP++ });
+  });
+  const total=doneT+doneP, max=TOTAL_TOPICS+TOTAL_PROJECTS;
+  const pct=Math.round(total/max*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('stat-total').textContent=total+'/'+max;
+  document.getElementById('stat-topics').textContent=doneT+'/'+TOTAL_TOPICS;
+  document.getElementById('stat-projects').textContent=doneP+'/'+TOTAL_PROJECTS;
+}
+
+/* ── render ── */
+function render(){
+  const main=document.getElementById('main-content');
+  const isStarred=state.view==='starred';
+
+  const visible=DATA.map(s=>({
+    ...s,
+    topics:   isStarred ? s.topics.filter(t=>state.starred[t.id])   : s.topics,
+    projects: isStarred ? s.projects.filter(p=>state.starred[p.id]) : s.projects,
+  })).filter(s=>s.topics.length||s.projects.length);
+
+  if(visible.length===0){
+    main.innerHTML='<div class="empty">No starred items yet — star topics to see them here.</div>';
+    return;
+  }
+
+  main.innerHTML=visible.map(sec=>{
+    const isOpen=!state.collapsed[sec.id];
+    const allItems=[...sec.topics,...sec.projects];
+    const secDone=allItems.filter(i=>state.completed[i.id]).length;
+
+    const topicsHTML=sec.topics.length===0?'':/*html*/`
+      <table>
+        <thead><tr>
+          <th class="th-status">Status</th>
+          <th>Topic</th>
+          <th class="th-star">⭐</th>
+        </tr></thead>
+        <tbody>
+          ${sec.topics.map(t=>{
+            const done=!!state.completed[t.id];
+            const on=!!state.starred[t.id];
+            return `<tr class="${done?'done':''}" id="row-${t.id}">
+              <td class="td-status">
+                <div class="checkbox ${done?'checked':''}" data-toggle="${t.id}"></div>
+              </td>
+              <td>
+                <div class="topic-title">${t.title}</div>
+                <div class="topic-desc">${t.desc}</div>
+                <div class="resources">${t.resources.map(r=>`<a class="res-link" href="${r.url}" target="_blank" rel="noreferrer">${r.label}</a>`).join('')}</div>
+              </td>
+              <td class="td-star">
+                <button class="star-btn ${on?'on':''}" data-star="${t.id}">★</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+
+    const projectsHTML=sec.projects.length===0?'':/*html*/`
+      <div class="projects-label">Hands-On Projects</div>
+      <div class="projects-grid">
+        ${sec.projects.map(p=>{
+          const done=!!state.completed[p.id];
+          const on=!!state.starred[p.id];
+          return `<div class="proj-card ${done?'done':''}" id="proj-${p.id}">
+            <div class="proj-card-top">
+              <div class="proj-title">${p.title}</div>
+              <button class="star-btn ${on?'on':''}" data-star="${p.id}">★</button>
+            </div>
+            <div class="proj-desc">${p.desc}</div>
+            <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+            <div class="proj-footer">
+              <a class="spec-link" href="${p.spec}" target="_blank" rel="noreferrer">View Spec →</a>
+              <div class="proj-check ${done?'checked':''}" data-toggle="${p.id}"></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+    return `<div class="section" id="sec-${sec.id}">
+      <div class="section-head" data-collapse="${sec.id}">
+        <span class="badge ${sec.badge}">${sec.badge}</span>
+        <h2 class="section-title">${sec.title}</h2>
+        <span class="section-count">${secDone}/${allItems.length}</span>
+        <span class="chevron ${isOpen?'open':''}">▾</span>
+      </div>
+      <div class="section-body" style="display:${isOpen?'block':'none'}">
+        ${topicsHTML}
+        ${projectsHTML}
+      </div>
+    </div>`;
+  }).join('');
+
+  updateProgress();
+}
+
+/* ── event delegation ── */
+document.getElementById('main-content').addEventListener('click',e=>{
+  /* collapse */
+  const head=e.target.closest('[data-collapse]');
+  if(head){ const id=head.dataset.collapse; state.collapsed[id]=!state.collapsed[id]; render(); return; }
+
+  /* checkbox / proj-check */
+  const box=e.target.closest('[data-toggle]');
+  if(box){ const id=box.dataset.toggle; state.completed[id]=!state.completed[id]; save(); render(); return; }
+
+  /* star */
+  const star=e.target.closest('[data-star]');
+  if(star){ const id=star.dataset.star; state.starred[id]=!state.starred[id]; save(); render(); return; }
+});
+
+/* ── tabs ── */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    state.view=btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    render();
+  });
+});
+
+load();
+render();
+</script>
+</body>
+</html>
